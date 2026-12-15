@@ -142,12 +142,14 @@ export function BoardPage({ boardId: boardIdParam }: { boardId?: string }) {
   const [cameraScale, setCameraScale] = useState(1);
   const [isDrawingDeleteArmed, setIsDrawingDeleteArmed] = useState(false);
   const [isDrawingOverTrash, setIsDrawingOverTrash] = useState(false);
+  const [isStickerPreviewOpen, setIsStickerPreviewOpen] = useState(false);
   const isDrawingUiHidden =
     (toolbarMode === 'draw' && isDrawingActive) ||
     ((toolbarMode === 'move' || toolbarMode === 'default') && isDrawingDeleteArmed);
   const isBottomBarVisible =
-    !isDrawingUiHidden ||
-    ((toolbarMode === 'move' || toolbarMode === 'default') && isDrawingDeleteArmed);
+    !isStickerPreviewOpen &&
+    (!isDrawingUiHidden ||
+      ((toolbarMode === 'move' || toolbarMode === 'default') && isDrawingDeleteArmed));
   const canvasRef = useRef<BoardCanvasHandle>(null);
   const {
     scope: shareScope,
@@ -521,6 +523,7 @@ export function BoardPage({ boardId: boardIdParam }: { boardId?: string }) {
           onVisualChange={handleBoardVisualChange}
           onDrawingDeleteArmedChange={setIsDrawingDeleteArmed}
           onDrawingDragOverTrashChange={setIsDrawingOverTrash}
+          onStickerPreviewChange={setIsStickerPreviewOpen}
           onMoveSaveError={() => {
             queueMicrotask(() => {
               toast('변경 사항을 저장하지 못했어요');
@@ -574,7 +577,7 @@ export function BoardPage({ boardId: boardIdParam }: { boardId?: string }) {
             />
           </div>
         )}
-        {!isDrawingUiHidden && toolbarMode !== 'text' && (
+        {!isStickerPreviewOpen && !isDrawingUiHidden && toolbarMode !== 'text' && (
           <BoardToolbar
             mode={toolbarMode}
             onModeChange={handleToolbarModeChange}
@@ -611,9 +614,11 @@ export function BoardPage({ boardId: boardIdParam }: { boardId?: string }) {
             }
           />
         )}
-        {(toolbarMode === 'move' || toolbarMode === 'default') && isDrawingDeleteArmed && (
-          <DrawingDeleteBar trashButtonRef={trashButtonRef} isDragOver={isDrawingOverTrash} />
-        )}
+        {!isStickerPreviewOpen &&
+          (toolbarMode === 'move' || toolbarMode === 'default') &&
+          isDrawingDeleteArmed && (
+            <DrawingDeleteBar trashButtonRef={trashButtonRef} isDragOver={isDrawingOverTrash} />
+          )}
         <BoardMenuSheet
           isOpen={isBoardMenuOpen}
           onClose={() => {
@@ -753,6 +758,7 @@ function BoardContent({
   onVisualChange,
   onDrawingDeleteArmedChange,
   onDrawingDragOverTrashChange,
+  onStickerPreviewChange,
   onMoveSaveError,
   onMoveSaveStateChange,
   onMoveConflict,
@@ -773,6 +779,7 @@ function BoardContent({
   onVisualChange: () => void;
   onDrawingDeleteArmedChange: (isArmed: boolean) => void;
   onDrawingDragOverTrashChange: (isOver: boolean) => void;
+  onStickerPreviewChange: (isOpen: boolean) => void;
   onMoveSaveError: (error: Error) => void;
   onMoveSaveStateChange: (isSaving: boolean) => void;
   onMoveConflict: (kind: 'changed' | 'deleted') => void;
@@ -796,6 +803,7 @@ function BoardContent({
         onVisualChange={onVisualChange}
         onDrawingDeleteArmedChange={onDrawingDeleteArmedChange}
         onDrawingDragOverTrashChange={onDrawingDragOverTrashChange}
+        onStickerPreviewChange={onStickerPreviewChange}
         onMoveSaveError={onMoveSaveError}
         onMoveSaveStateChange={onMoveSaveStateChange}
         onMoveConflict={onMoveConflict}

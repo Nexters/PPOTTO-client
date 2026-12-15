@@ -1,5 +1,5 @@
 import { Download, Edit, Reload, Trash } from '@ppotto/assets';
-import { useRef, useState, type ComponentType } from 'react';
+import { useEffect, useRef, useState, type ComponentType } from 'react';
 
 import { BottomSheet } from '@/shared/ui/BottomSheet';
 import { Modal } from '@/shared/ui/common/Modal';
@@ -60,6 +60,11 @@ export function StickerQuickMenu({
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const previewImageRef = useRef<HTMLDivElement>(null);
   const { saveStickerImage, isSaving } = useSaveStickerImage();
+  const isPreviewOnly = isOpen && sticker?.isCreator === false;
+
+  useEffect(() => {
+    if (isOpen && !sticker) onClose();
+  }, [isOpen, sticker, onClose]);
 
   const handleSave = () => {
     if (previewImageRef.current) void saveStickerImage(previewImageRef.current, onClose);
@@ -72,11 +77,19 @@ export function StickerQuickMenu({
           sticker={sticker}
           creatorName={showCreator ? sticker.creatorName : undefined}
           imageRef={previewImageRef}
-          bottomReserveHeight={198}
+          bottomReserveHeight={isPreviewOnly ? 0 : 198}
+        />
+      )}
+      {isPreviewOnly && (
+        <button
+          type="button"
+          aria-label="스티커 미리보기 닫기"
+          className="fixed inset-0 z-50"
+          onClick={onClose}
         />
       )}
       <BottomSheet
-        isOpen={isOpen}
+        isOpen={isOpen && sticker?.isCreator === true}
         onClose={onClose}
         overlayClassName="bg-transparent"
         animateOverlay={!openedFromEdit}

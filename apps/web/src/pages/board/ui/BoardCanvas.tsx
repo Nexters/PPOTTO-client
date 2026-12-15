@@ -111,6 +111,7 @@ type BoardCanvasProps = {
   onDrawingDeleteArmedChange?: (isArmed: boolean) => void;
   // 그림을 드래그하는 동안 휴지통 버튼 위에 있는지 여부가 바뀔 때마다 호출 — 놓기 전 확대 피드백에 사용
   onDrawingDragOverTrashChange?: (isOver: boolean) => void;
+  onStickerPreviewChange?: (isOpen: boolean) => void;
   onMoveSaveError?: (error: Error) => void;
   onMoveSaveStateChange?: (isSaving: boolean) => void;
   onMoveConflict?: (kind: 'changed' | 'deleted') => void;
@@ -157,6 +158,7 @@ export const BoardCanvas = forwardRef<BoardCanvasHandle, BoardCanvasProps>(funct
     onVisualChange,
     onDrawingDeleteArmedChange,
     onDrawingDragOverTrashChange,
+    onStickerPreviewChange,
     trashButtonRef,
   },
   ref,
@@ -188,6 +190,11 @@ export const BoardCanvas = forwardRef<BoardCanvasHandle, BoardCanvasProps>(funct
   const { regenerate, isRegenerating } = useRegenerateSticker(boardId);
   const { deleteSticker, isDeleting } = useDeleteSticker(boardId);
   const quickMenu = useStickerQuickMenu(boardId);
+  const isStickerPreviewOpen =
+    quickMenu.quickMenuStickerId !== null || quickMenu.directEditStickerId !== null;
+  useLayoutEffect(() => {
+    onStickerPreviewChange?.(isStickerPreviewOpen);
+  }, [isStickerPreviewOpen, onStickerPreviewChange]);
   const toast = useToast();
   const isEditMode = mode === 'move';
   const isDrawMode = mode === 'draw';
@@ -223,6 +230,7 @@ export const BoardCanvas = forwardRef<BoardCanvasHandle, BoardCanvasProps>(funct
       type: 'IMAGE',
       title: emptyBoardStickerTitle,
       creatorName: '',
+      isCreator: true,
       isNew: false,
       imageUrl: null,
       textContent: null,

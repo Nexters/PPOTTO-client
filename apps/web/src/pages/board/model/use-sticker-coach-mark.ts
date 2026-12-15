@@ -9,7 +9,7 @@ import { useCoachMarkAnchor } from './use-coach-mark-anchor';
 
 const STICKER_MENU_COACH_MARK_ID = 'sticker-menu';
 
-type StickerLike = { id: string; posX: number; posY: number };
+type StickerLike = { id: string; posX: number; posY: number; isCreator: boolean };
 
 type UseStickerCoachMarkParams = {
   container: HTMLDivElement | null;
@@ -52,7 +52,7 @@ export function useStickerCoachMark({
     consumeLastViewedRecapSticker();
 
     const sticker = stickers.find((item) => item.id === stickerId);
-    if (!sticker) return;
+    if (!sticker?.isCreator) return;
 
     // "보드로 돌아옴"이라는 외부 이벤트에 대한 반응이라 derived state가 아니다 —
     // use-draw-mode.ts의 모드 종료 처리와 같은 이유로 렌더 중 계산할 수 없다
