@@ -6,6 +6,7 @@ import type { StickerCommentPosition, StickerRecap } from '@/entities/sticker/ap
 import { useUpdateStickerCommentPositionsMutation } from '@/entities/sticker/api/sticker-mutations';
 import { stickerQueryKeys } from '@/entities/sticker/api/sticker-query-keys';
 import { stickerQueryOptions } from '@/entities/sticker/api/sticker-queries';
+import { cn } from '@/shared/lib/cn';
 import { hexToRgba } from '@/shared/lib/hex-to-rgba';
 import { addNavigationBreadcrumb } from '@/shared/lib/navigation-breadcrumb';
 import { useRefetchOnActive } from '@/shared/lib/use-refetch-on-active';
@@ -50,7 +51,13 @@ export function RecapPage({ stickerId, boardId }: RecapPageProps) {
     }, [pop]),
   );
   const [isShareOpen, setIsShareOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const topRef = useRef<HTMLDivElement>(null);
   const positionedStickerIdRef = useRef<string | null>(null);
+  const openShare = () => {
+    track('recap_share_opened');
+    setIsShareOpen(true);
+  };
 
   useRefetchOnActive(refetch, isStale);
   useTrackActivityView(Boolean(data), 'recap_viewed', { entry_point: 'board' });
@@ -58,6 +65,18 @@ export function RecapPage({ stickerId, boardId }: RecapPageProps) {
   useEffect(() => {
     setLastViewedRecapSticker(stickerId);
   }, [stickerId]);
+
+  useEffect(() => {
+    const top = topRef.current;
+    if (!top) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry) return;
+      setIsScrolled(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0);
+    });
+    observer.observe(top);
+    return () => observer.disconnect();
+  }, [data]);
 
   const handleInitialCommentLayout = useCallback(
     async (comments: StickerCommentPosition[]) => {
@@ -123,7 +142,7 @@ export function RecapPage({ stickerId, boardId }: RecapPageProps) {
 
   return (
     <div
-      className="flex min-h-full w-full flex-col gap-10"
+      className="flex min-h-full w-full flex-col"
       style={{
         backgroundColor: '#000',
         backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px)',
@@ -131,7 +150,21 @@ export function RecapPage({ stickerId, boardId }: RecapPageProps) {
         paddingBottom: 'var(--rn-safe-area-inset-bottom, env(safe-area-inset-bottom))',
       }}
     >
-      <div className="relative flex w-full flex-col">
+      <div
+        className={cn(
+          'sticky top-0 z-20 w-full px-5 transition-colors duration-200',
+          isScrolled && 'bg-black/30 backdrop-blur-[10px]',
+        )}
+      >
+        <RecapHeader title={data.sticker.title} onBack={goBack} onShare={openShare} />
+      </div>
+      <div
+        className="relative flex w-full flex-col"
+        style={{
+          marginTop: 'calc(0px - var(--rn-safe-area-inset-top, env(safe-area-inset-top)) - 3rem)',
+        }}
+      >
+        <div ref={topRef} className="absolute top-0 size-px" />
         <div
           className="absolute inset-0"
           style={{
@@ -139,12 +172,10 @@ export function RecapPage({ stickerId, boardId }: RecapPageProps) {
           }}
         />
         <div className="relative flex w-full flex-col gap-10 px-5">
-          <RecapHeader
-            title={data.sticker.title}
-            onBack={goBack}
-            onShare={() => {
-              track('recap_share_opened');
-              setIsShareOpen(true);
+          <div
+            aria-hidden
+            style={{
+              height: 'calc(var(--rn-safe-area-inset-top, env(safe-area-inset-top)) + 3rem)',
             }}
           />
           <div className="flex w-full flex-col gap-6">
@@ -162,7 +193,7 @@ export function RecapPage({ stickerId, boardId }: RecapPageProps) {
           </div>
         </div>
       </div>
-      <div className="px-5">
+      <div className="mt-10 px-5">
         <RecapPhotoGrid stickerId={stickerId} photos={data.photos} />
       </div>
       <RecapShareSheet
