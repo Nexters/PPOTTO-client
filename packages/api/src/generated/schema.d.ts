@@ -287,7 +287,7 @@ export interface paths {
         put?: never;
         /**
          * 보드 생성
-         * @description 새 보드를 만들며 이름을 생략하면 순서에 맞는 기본 이름을 사용함. 사용자당 최대 100개
+         * @description 새 보드를 만들며 이름을 생략하면 '새 보드'로 생성함. 사용자당 최대 100개
          */
         post: operations["create"];
         delete?: never;
@@ -379,7 +379,7 @@ export interface paths {
         head?: never;
         /**
          * 보드 편집 결과 저장
-         * @description 스티커 배치와 그림 생성·삭제를 하나의 트랜잭션으로 반영함. 편집 모드에서 바뀐 필드만 보냄
+         * @description 스티커 배치와 그림 생성·삭제를 하나의 트랜잭션으로 반영함. 편집 모드에서 바뀐 필드만 보냄. 스티커 제목 변경은 생성자만 가능함
          */
         patch: operations["update"];
         trace?: never;
@@ -528,7 +528,7 @@ export interface paths {
         post?: never;
         /**
          * 스티커 묶음 삭제
-         * @description 스티커와 연결된 그림, 리캡(코멘트·사진 연결)을 함께 삭제함
+         * @description 스티커 생성자만 삭제할 수 있으며 연결된 그림, 리캡(코멘트·사진 연결)을 함께 삭제함
          */
         delete: operations["delete"];
         options?: never;
@@ -571,7 +571,7 @@ export interface paths {
         put?: never;
         /**
          * 스티커 이미지 재생성
-         * @description 고정된 사진 구성은 유지한 채 스티커 이미지(피사체)만 다시 생성함. 리캡 문구(title, summary)는 바뀌지 않음
+         * @description 스티커 생성자만 고정된 사진 구성으로 이미지(피사체)를 다시 생성할 수 있음. 리캡 문구(title, summary)는 바뀌지 않음
          */
         post: operations["regenerate"];
         delete?: never;
@@ -1346,6 +1346,11 @@ export interface components {
              */
             imageUrl?: string | null;
             /**
+             * @description 요청 사용자가 스티커를 생성했는지 여부
+             * @example true
+             */
+            isCreator: boolean;
+            /**
              * @description 미열람 여부. 뱃지에 빨간 점 표시
              * @example false
              */
@@ -1479,7 +1484,7 @@ export interface components {
         /** @description 보드 생성 요청 */
         CreateBoardRequest: {
             /**
-             * @description 보드 이름. 공백만으로는 만들 수 없고 최대 10자. 생략하면 기본 이름을 생성함
+             * @description 보드 이름. 공백만으로는 만들 수 없고 최대 10자. 생략하면 '새 보드'로 생성함
              * @example 여름 휴가
              */
             name?: string | null;
@@ -2411,7 +2416,7 @@ export interface components {
              */
             scale: number;
             /**
-             * @description 텍스트 모드에서 제목을 바꿨을 때만 보냄. 최대 15자
+             * @description 생성자가 제목을 바꿨을 때만 보냄. 최대 15자
              * @example 고양이 모음집
              */
             title?: string | null;
@@ -3964,6 +3969,15 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
+            /** @description 다른 참여자가 만든 스티커의 제목 변경 (COMMON-005) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
             /** @description 보드를 찾을 수 없음 (BOARD-002) */
             404: {
                 headers: {
@@ -4462,6 +4476,15 @@ export interface operations {
                     "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
+            /** @description 스티커 생성자만 변경할 수 있음 (COMMON-005) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
             /** @description 스티커를 찾을 수 없음 (STICKER-001) */
             404: {
                 headers: {
@@ -4518,6 +4541,15 @@ export interface operations {
             };
             /** @description access token이 없거나 유효하지 않음 (COMMON-004) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description 스티커 생성자만 변경할 수 있음 (COMMON-005) */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4640,6 +4672,15 @@ export interface operations {
             };
             /** @description access token이 없거나 유효하지 않음 (COMMON-004) */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description 스티커 생성자만 변경할 수 있음 (COMMON-005) */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
