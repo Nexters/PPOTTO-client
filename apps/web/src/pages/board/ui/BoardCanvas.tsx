@@ -223,6 +223,7 @@ export const BoardCanvas = forwardRef<BoardCanvasHandle, BoardCanvasProps>(funct
       type: 'IMAGE',
       title: emptyBoardStickerTitle,
       creatorName: '',
+      isCreator: true,
       isNew: false,
       imageUrl: null,
       textContent: null,

@@ -14,6 +14,7 @@ function fakeSticker(overrides: Partial<StickerData> = {}): StickerData {
     type: 'IMAGE',
     title: '제목',
     creatorName: '김용희',
+    isCreator: true,
     isNew: false,
     imageUrl: 'sticker.png',
     textContent: null,
